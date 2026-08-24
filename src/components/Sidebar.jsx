@@ -1,28 +1,48 @@
 import { useState } from 'react'
+import AuthBlockerModal from './AuthBlockerModal'
+import LanguageSelector from './LanguageSelector'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
+import { useTranslation } from 'react-i18next'
 import {
-  Music, Camera, Disc, Heart, BarChart2, User, Settings, LogOut, Menu, X, Home
+  Music, Camera, Disc, Heart, BarChart2, User, Settings, LogOut, Menu, X, Home, Shield
 } from 'lucide-react'
 
-const navItems = [
-  { label: 'Home', path: '/dashboard', icon: Home },
-  { label: 'Scan Mood', path: '/detect', icon: Camera },
-  { label: 'Recommended', path: '/playlist', icon: Disc },
-  { label: 'Favorites', path: '/favorites', icon: Heart },
-  { label: 'Mood Stats', path: '/analytics', icon: BarChart2 },
-  { label: 'Profile', path: '/profile', icon: User },
-  { label: 'Settings', path: '/settings', icon: Settings },
-]
-
 export default function Sidebar() {
+  const { t } = useTranslation()
   const { user, logout } = useAuth()
   const { toast } = useToast()
   const navigate = useNavigate()
   const location = useLocation()
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [showAuthBlocker, setShowAuthBlocker] = useState(false)
+
+  const navItems = [
+    { label: t('nav.home', 'Home'), path: '/dashboard', icon: Home },
+    { label: t('nav.scanMood', 'Scan Mood'), path: '/detect', icon: Camera },
+    { label: t('nav.recommended', 'Recommended'), path: '/playlist', icon: Disc },
+    { label: t('nav.favorites', 'Favorites'), path: '/favorites', icon: Heart },
+    { label: t('nav.moodStats', 'Mood Stats'), path: '/analytics', icon: BarChart2 },
+    { label: t('nav.profile', 'Profile'), path: '/profile', icon: User },
+    { label: t('nav.settings', 'Settings'), path: '/settings', icon: Settings },
+  ]
+
+  const handleNavClick = (e, itemPath) => {
+    const guestRestrictedPaths = ['/favorites', '/profile']
+    if (user?.role === 'guest' && guestRestrictedPaths.includes(itemPath)) {
+      e.preventDefault()
+      setShowAuthBlocker(true)
+    } else {
+      setMobileOpen(false)
+    }
+  }
+
+  const activeNavItems = [...navItems]
+  if (user && user.role === 'admin') {
+    activeNavItems.push({ label: t('nav.adminPanel', 'Admin Panel'), path: '/admin', icon: Shield })
+  }
 
   const handleLogout = () => {
     logout()
@@ -40,7 +60,7 @@ export default function Sidebar() {
         {!collapsed && (
           <div>
             <h1 className="text-base font-bold glow-text">MoodMusic AI</h1>
-            <p className="text-xs text-slate-500 font-medium">Soundtrack to your soul</p>
+            <p className="text-xs text-slate-500 font-medium">{t('nav.brandTagline', 'Soundtrack to your soul')}</p>
           </div>
         )}
         <button onClick={() => setCollapsed(!collapsed)}
@@ -51,10 +71,10 @@ export default function Sidebar() {
 
       {/* Navigation */}
       <nav className="flex-1 px-2 py-4 space-y-1.5 overflow-y-auto">
-        {navItems.map(({ label, path, icon: Icon }) => {
+        {activeNavItems.map(({ label, path, icon: Icon }) => {
           const active = location.pathname === path
           return (
-            <Link key={path} to={path} onClick={() => setMobileOpen(false)}
+            <Link key={path} to={path} onClick={(e) => handleNavClick(e, path)}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all group
                 ${active
                   ? 'bg-pink-500/10 text-pink-400 border border-pink-500/20 shadow-[0_0_15px_rgba(225,0,255,0.1)]'
@@ -65,6 +85,17 @@ export default function Sidebar() {
           )
         })}
       </nav>
+
+      {/* Language Switcher Section */}
+      <div className="px-2.5 py-2 border-t border-white/5">
+        {!collapsed ? (
+          <LanguageSelector />
+        ) : (
+          <div className="flex justify-center">
+            <LanguageSelector compact={true} />
+          </div>
+        )}
+      </div>
 
       {/* User Session */}
       <div className="p-3 border-t border-white/5">
@@ -84,7 +115,7 @@ export default function Sidebar() {
         <button onClick={handleLogout}
           className="flex items-center gap-3 w-full px-3 py-2 rounded-xl text-sm text-rose-400 hover:bg-rose-500/10 transition-colors">
           <LogOut size={18} className="flex-shrink-0" />
-          {!collapsed && <span>Logout</span>}
+          {!collapsed && <span>{t('nav.logout', 'Log Out')}</span>}
         </button>
       </div>
     </div>
@@ -102,6 +133,7 @@ export default function Sidebar() {
       <aside className={`hidden lg:flex flex-col h-screen sticky top-0 transition-all duration-300 ${collapsed ? 'w-16' : 'w-60'}`}>
         <SidebarContent />
       </aside>
+      <AuthBlockerModal isOpen={showAuthBlocker} onClose={() => setShowAuthBlocker(false)} />
     </>
   )
 }

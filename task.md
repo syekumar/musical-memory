@@ -1,0 +1,14 @@
+- `[x]` Install `@capacitor/core`, `@capacitor/cli`, and `@capacitor/android` packages in root directory
+- `[x]` Initialize Capacitor config (`capacitor.config.json`)
+- `[x]` Update `src/services/api.js` to handle mobile dynamic IP connection fallbacks
+- `[x]` Build the React frontend production bundle (`npm run build`)
+- `[x]` Implement Google Login Fallback & OTP Delivery banner in frontend (`Login.jsx`, `Register.jsx`)
+- `[x]` Fix missing `musicService` import in `MoodDetection.jsx` (Verified: import was already present and fully functional)
+- `[x]` Create the native Android container project (`npx cap add android`)
+- `[x]` Synchronize the static production assets into Android assets (`npx cap sync`)
+- `[x]` Refactor music player to play actual recordings (YouTube embeds & Jamendo CC previews) instead of synthesizing AI loops
+- `[x]` Add mood_tags, emotion_tags, audio_type, and license_status to Song database model
+- `[x]` Configure priority candidate fallback recommendations (Priority 1-5) matching playable tracks
+- `[x]` Style metadata-only tracks in UI lists with "Info Only" badges and disable playback clicks
+- `[x]` Integrate Favorites page play actions into the unified global player
+- `[x]` Write the final summary walkthrough and verify system tests pass (31/31 passed)

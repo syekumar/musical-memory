@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "MoodMusic AI",
+    "slug": "moodmusic-ai-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.moodmusic.ai",
+      "infoPlist": {
+        "NSCameraUsageDescription": "MoodMusic AI uses your camera to analyze facial expressions and recommend matching mood playlists."
+      }
+    },
+    "android": {
+      "package": "com.moodmusic.ai",
+      "permissions": [
+        "CAMERA",
+        "INTERNET"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow MoodMusic AI to access your camera to scan emotions."
+        }
+      ]
+    ]
+  }
+}

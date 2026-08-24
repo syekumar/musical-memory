@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MoodMusic AI</string>
+    <string name="title_activity_main">MoodMusic AI</string>
+    <string name="package_name">com.moodmusic.ai</string>
+    <string name="custom_url_scheme">com.moodmusic.ai</string>
+</resources>

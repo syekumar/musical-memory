@@ -17,10 +17,75 @@ const userSchema = new mongoose.Schema(
       lowercase: true
     },
 
+    username: {
+      type: String,
+      required: [true, 'Username is required'],
+      unique: true,
+      trim: true,
+      lowercase: true
+    },
+
+    phone: {
+      type: String,
+      unique: true,
+      sparse: true,
+      trim: true
+    },
+
     password: {
       type: String,
       required: [true, 'Password is required'],
       minlength: [6, 'Password must be at least 6 characters']
+    },
+
+    role: {
+      type: String,
+      enum: ['user', 'admin'],
+      default: 'user'
+    },
+
+    status: {
+      type: String,
+      enum: ['active', 'banned'],
+      default: 'active'
+    },
+
+    googleId: {
+      type: String,
+      unique: true,
+      sparse: true
+    },
+
+    verified: {
+      type: Boolean,
+      default: false
+    },
+
+    resetPasswordToken: String,
+    resetPasswordExpires: Date,
+    profilePicture: {
+      type: String,
+      default: ''
+    },
+    preferredLanguages: {
+      type: [String],
+      default: ['English']
+    },
+    favoriteGenres: {
+      type: [String],
+      default: []
+    },
+    favoriteArtists: {
+      type: [String],
+      default: []
+    },
+    listeningPreferences: {
+      type: [String],
+      default: []
+    },
+    isOnboarded: {
+      type: Boolean,
+      default: false
     }
   },
   {
@@ -32,22 +97,14 @@ const userSchema = new mongoose.Schema(
 // =======================
 // PASSWORD HASHING (FIXED SAFE VERSION)
 // =======================
-userSchema.pre('save', function (next) {
+userSchema.pre('save', async function () {
   const user = this
 
   // skip if password not modified
-  if (!user.isModified('password')) return next()
+  if (!user.isModified('password')) return
 
-  bcrypt.genSalt(10, (err, salt) => {
-    if (err) return next(err)
-
-    bcrypt.hash(user.password, salt, (err, hash) => {
-      if (err) return next(err)
-
-      user.password = hash
-      next()
-    })
-  })
+  const salt = await bcrypt.genSalt(10)
+  user.password = await bcrypt.hash(user.password, salt)
 })
 
 

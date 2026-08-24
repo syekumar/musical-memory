@@ -19,4 +19,25 @@ const protect = async (req, res, next) => {
   }
 }
 
-module.exports = { protect }
+const optionalProtect = async (req, res, next) => {
+  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+    try {
+      const token = req.headers.authorization.split(' ')[1]
+      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'moodmusic_jwt_secret_key_2024')
+      req.user = await User.findById(decoded.id).select('-password')
+    } catch (err) {
+      // Proceed as guest silently
+    }
+  }
+  next()
+}
+
+const admin = (req, res, next) => {
+  if (req.user && req.user.role === 'admin') {
+    return next()
+  } else {
+    return res.status(403).json({ message: 'Not authorized as an admin' })
+  }
+}
+
+module.exports = { protect, admin, optionalProtect }
